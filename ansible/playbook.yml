@@ -1,0 +1,46 @@
+- name: Configure server and deploy Notes app
+  hosts: notes
+  become: true
+  vars:
+    app_dir: /opt/notes-app
+    dockerhub_user: "{{ lookup('env', 'DOCKERHUB_USER') }}"
+  tasks:
+    - name: Install Docker and compose plugin
+      apt:
+        name: [docker.io, docker-compose-v2]
+        update_cache: true
+        state: present
+
+    - name: Start Docker
+      service: { name: docker, state: started, enabled: true }
+
+    - name: Create app directory
+      file: { path: "{{ app_dir }}", state: directory, mode: "0755" }
+
+    - name: Copy compose files
+      copy:
+        src: "{{ item.src }}"
+        dest: "{{ app_dir }}/{{ item.dest }}"
+      loop:
+        - { src: ../docker-compose.prod.yml, dest: docker-compose.yml }
+        - { src: ../monitoring/docker-compose.monitoring.yml, dest: docker-compose.monitoring.yml }
+
+    - name: Copy monitoring config
+      copy:
+        src: ../monitoring/
+        dest: "{{ app_dir }}/monitoring/"
+
+    - name: Copy .env (secrets, from your machine, never from git)
+      copy:
+        src: ../.env
+        dest: "{{ app_dir }}/.env"
+        mode: "0600"
+
+    - name: Pull and start app + monitoring
+      shell: |
+        docker compose -f docker-compose.yml -f docker-compose.monitoring.yml pull
+        docker compose -f docker-compose.yml -f docker-compose.monitoring.yml up -d
+      args:
+        chdir: "{{ app_dir }}"
+      environment:
+        DOCKERHUB_USER: "{{ dockerhub_user }}"
