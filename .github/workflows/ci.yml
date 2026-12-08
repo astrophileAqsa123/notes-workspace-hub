@@ -13,13 +13,9 @@ env:
 jobs:
   backend:
     runs-on: ubuntu-latest
-    services:
-      mongo:
-        image: mongo:7
-        ports: ["27017:27017"]
     env:
-      MONGO_URI: mongodb://localhost:27017/notes_ci
-      MONGO_TEST_URI: mongodb://localhost:27017/notes_test
+      MONGO_URI: mongodb://localhost:27017/notes_ci?directConnection=true
+      MONGO_TEST_URI: mongodb://localhost:27017/notes_test?directConnection=true
       JWT_SECRET: ci-secret
       NODE_ENV: test
       # dummy values: passport/cloudinary read these when the app is imported
@@ -34,6 +30,13 @@ jobs:
       EMAIL_PASS: ci-dummy
     steps:
       - uses: actions/checkout@v4
+      # The app uses MongoDB transactions (delete note), which need a replica set
+      - name: Start MongoDB replica set
+        run: |
+          docker run -d --name mongo -p 27017:27017 mongo:7 --replSet rs0 --bind_ip_all
+          until docker exec mongo mongosh --quiet --eval "db.runCommand({ping:1}).ok" | grep -q 1; do sleep 2; done
+          docker exec mongo mongosh --quiet --eval "rs.initiate({_id:'rs0',members:[{_id:0,host:'localhost:27017'}]})"
+          until docker exec mongo mongosh --quiet --eval "rs.status().myState" | grep -q 1; do sleep 2; done
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -87,6 +90,10 @@ jobs:
         with:
           name: frontend-coverage
           path: frontend/coverage
+      - name: Make lcov paths relative to repo root
+        run: |
+          sed -i -E 's|^SF:([^/])|SF:backend/\1|' backend/coverage/lcov.info
+          sed -i -E 's|^SF:([^/])|SF:frontend/\1|' frontend/coverage/lcov.info
       - uses: SonarSource/sonarqube-scan-action@v5
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}

@@ -1,0 +1,18 @@
+# One-time job: turns the single Mongo pod into a replica set (needed for transactions)
+apiVersion: batch/v1
+kind: Job
+metadata: { name: mongo-init, namespace: notes }
+spec:
+  backoffLimit: 10
+  template:
+    spec:
+      restartPolicy: OnFailure
+      containers:
+        - name: init
+          image: mongo:7
+          command:
+            - mongosh
+            - --host
+            - mongo-0.mongo.notes.svc.cluster.local
+            - --eval
+            - "try { rs.status().ok } catch (e) { rs.initiate({_id:'rs0',members:[{_id:0,host:'mongo-0.mongo.notes.svc.cluster.local:27017'}]}) }"

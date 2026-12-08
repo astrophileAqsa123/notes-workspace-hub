@@ -18,7 +18,7 @@ spec:
           ports: [{ containerPort: 5000 }]
           envFrom: [{ secretRef: { name: notes-secrets } }]
           env:
-            - { name: MONGO_URI, value: "mongodb://mongo:27017/notes" }
+            - { name: MONGO_URI, value: "mongodb://mongo-0.mongo:27017/notes?replicaSet=rs0" }
             - { name: PORT, value: "5000" }
           readinessProbe: { httpGet: { path: /, port: 5000 }, initialDelaySeconds: 5 }
           livenessProbe: { httpGet: { path: /, port: 5000 }, initialDelaySeconds: 15 }
