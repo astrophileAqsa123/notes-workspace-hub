@@ -18,4 +18,11 @@ export default defineConfig([
       parserOptions: { ecmaFeatures: { jsx: true } },
     },
   },
+  {
+    // test files + jest setup use jest/node globals (expect, test, jest, global...)
+    files: ['**/*.test.{js,jsx}', 'src/test/**/*.js', '*.config.{js,cjs}'],
+    languageOptions: {
+      globals: { ...globals.jest, ...globals.node, ...globals.browser },
+    },
+  },
 ])

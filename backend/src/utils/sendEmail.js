@@ -1,5 +1,6 @@
 import nodemailer from "nodemailer";
 const sendEmail = async ({ email, subject, message }) => {
+  if (process.env.NODE_ENV === "test") return; // never send real mail from tests/CI
   const transporter = nodemailer.createTransport({
     service: "gmail",
     auth: {
