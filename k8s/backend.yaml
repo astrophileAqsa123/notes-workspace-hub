@@ -14,7 +14,7 @@ spec:
     spec:
       containers:
         - name: backend
-          image: YOURDOCKERHUB/notes-backend:latest
+          image: aqsa5678/notes-backend:0d08f3e564f17c4daf17fb3d581f31e4bc5db4ba
           ports: [{ containerPort: 5000 }]
           envFrom: [{ secretRef: { name: notes-secrets } }]
           env:
