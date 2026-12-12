@@ -45,3 +45,6 @@ Desktop.ini
 
 backend/uploads/*
 !backend/uploads/.gitkeep
+terraform/.terraform/
+terraform/*.tfstate
+terraform/*.tfstate.*

@@ -65,3 +65,10 @@ resource "aws_instance" "notes" {
 
   tags = { Name = "notes-app" }
 }
+
+# Fixed public IP: stays the same after stop/start
+resource "aws_eip" "notes" {
+  instance = aws_instance.notes.id
+  domain   = "vpc"
+  tags     = { Name = "notes-app" }
+}
