@@ -12,6 +12,8 @@ services:
     volumes: [mongo_data:/data/db]
   backend:
     image: ${DOCKERHUB_USER}/notes-backend:latest
+    labels:
+      - com.centurylinklabs.watchtower.enable=true
     restart: unless-stopped
     env_file: .env
     environment:
@@ -22,8 +24,22 @@ services:
         condition: service_healthy
   frontend:
     image: ${DOCKERHUB_USER}/notes-frontend:latest
+    labels:
+      - com.centurylinklabs.watchtower.enable=true
     restart: unless-stopped
     ports: ["80:80"]
     depends_on: [backend]
+  # Auto-deploy: checks Docker Hub every 60s and restarts only labelled containers
+  # (backend, frontend) when a newer image is pushed by CI
+  watchtower:
+    image: nickfedor/watchtower:latest
+    restart: unless-stopped
+    environment:
+      WATCHTOWER_POLL_INTERVAL: "60"
+      WATCHTOWER_LABEL_ENABLE: "true"
+      WATCHTOWER_CLEANUP: "true"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+
 volumes:
   mongo_data:

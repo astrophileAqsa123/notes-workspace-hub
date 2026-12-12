@@ -112,7 +112,7 @@ jobs:
           exit-code: "0"   # set to "1" to fail the build on findings
 
   docker:
-    if: github.event_name == 'push'
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'   # only main is deployed
     needs: [sonarqube, security-scan]
     runs-on: ubuntu-latest
     steps:
