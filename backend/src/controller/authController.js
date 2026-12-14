@@ -2,14 +2,22 @@ import asyncHandler from "../utils/asyncHandler.js";
 import generateToken from "../utils/generateToken.js";
 import {registerUser,loginUser,forgotPasswordService,resetPasswordService,} from "../services/auth.service.js";
 
+// Secure cookies only work over HTTPS (localhost is the one exception).
+// COOKIE_SECURE=false lets the app work over plain HTTP (e.g. EC2 by IP);
+// set it to true (or leave unset in production) once the site uses HTTPS.
+const useSecureCookie =
+  process.env.COOKIE_SECURE !== undefined
+    ? process.env.COOKIE_SECURE === "true"
+    : process.env.NODE_ENV === "production";
+
 export const register = asyncHandler(async (req, res) => {
   const user = await registerUser(req.body);
   const token = generateToken(user._id);
 
   res.cookie("token", token, {
     httpOnly: true,
-    secure: process.env.NODE_ENV === "production",
-    sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
+    secure: useSecureCookie,
+    sameSite: useSecureCookie ? "none" : "lax",
     maxAge: 7 * 24 * 60 * 60 * 1000,
   });
 
@@ -30,8 +38,8 @@ export const login = asyncHandler(async (req, res) => {
 
   res.cookie("token", token, {
     httpOnly: true,
-    secure: process.env.NODE_ENV === "production",
-    sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
+    secure: useSecureCookie,
+    sameSite: useSecureCookie ? "none" : "lax",
     maxAge: 7 * 24 * 60 * 60 * 1000,
   });
 
@@ -51,8 +59,8 @@ export const googleCallback = (req, res) => {
 
   res.cookie("token", token, {
     httpOnly: true,
-    secure: process.env.NODE_ENV === "production",
-    sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
+    secure: useSecureCookie,
+    sameSite: useSecureCookie ? "none" : "lax",
     maxAge: 7 * 24 * 60 * 60 * 1000,
   });
 
@@ -104,8 +112,8 @@ export const resetPassword = async (req, res, next) => {
 export const logout = (req, res) => {
   res.clearCookie("token", {
     httpOnly: true,
-    secure: process.env.NODE_ENV === "production",
-    sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
+    secure: useSecureCookie,
+    sameSite: useSecureCookie ? "none" : "lax",
   });
 
   res.status(200).json({
