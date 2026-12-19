@@ -8,6 +8,7 @@ variable "public_key_path" {
   default = "~/.ssh/id_rsa.pub"
 }
 variable "my_ip_cidr" {
-  description = "Your public IP for SSH/Grafana, e.g. 203.0.113.5/32"
+  description = "Who may reach SSH (22) and Grafana (3000). Default 0.0.0.0/0 = anyone (demo setting, because the home IP keeps changing). SSH still needs your private key; Grafana needs its password. To lock down: -var my_ip_cidr=YOUR.IP/32"
   type        = string
+  default     = "0.0.0.0/0"
 }

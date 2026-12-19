@@ -64,6 +64,12 @@ resource "aws_instance" "notes" {
   }
 
   tags = { Name = "notes-app" }
+
+  # "most_recent" AMI changes over time; without this Terraform would REPLACE
+  # the server (and wipe its data) whenever Ubuntu publishes a new image.
+  lifecycle {
+    ignore_changes = [ami]
+  }
 }
 
 # Fixed public IP: stays the same after stop/start
