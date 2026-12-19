@@ -9,7 +9,7 @@ spec:
     spec:
       containers:
         - name: frontend
-          image: aqsa5678/notes-frontend:67c56e1f7a8732505613c751c8feebbd2f6751d8
+          image: aqsa5678/notes-frontend:5dd928bc52a19a75106d68b3e508fa7255d5dbb4
           ports: [{ containerPort: 80 }]
           readinessProbe: { httpGet: { path: /, port: 80 } }
 ---
