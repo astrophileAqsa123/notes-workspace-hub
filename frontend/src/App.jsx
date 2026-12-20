@@ -39,7 +39,7 @@ function App() {
     };
   }, []);
   if (isAuthenticated === null) {
-    return <div className="loading-screen">Loading application...</div>;
+    return <div className="loading-screen">Loading</div>;
   }
   return (
     <Routes>
