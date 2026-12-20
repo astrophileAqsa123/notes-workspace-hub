@@ -1,0 +1,28 @@
+# Creates the EKS cluster:  eksctl create cluster -f eks/cluster.yaml
+# Delete everything after the demo:  eksctl delete cluster -f eks/cluster.yaml
+apiVersion: eksctl.io/v1alpha5
+kind: ClusterConfig
+
+metadata:
+  name: notes-cluster
+  region: ap-south-1
+
+iam:
+  withOIDC: true            # needed for the EBS storage driver below
+
+vpc:
+  nat:
+    gateway: Disable        # saves the NAT gateway cost; nodes use public subnets
+
+managedNodeGroups:
+  - name: workers
+    instanceType: t3.medium # t3.small has too few pod slots for Argo CD + app
+    desiredCapacity: 2
+    minSize: 2
+    maxSize: 3
+    volumeSize: 20
+
+addons:
+  - name: aws-ebs-csi-driver   # lets MongoDB get a persistent disk
+    wellKnownPolicies:
+      ebsCSIController: true

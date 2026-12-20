@@ -4,7 +4,7 @@ metadata: { name: notes-app, namespace: argocd }
 spec:
   project: default
   source:
-    repoURL: https://github.com/YOURUSER/YOURREPO.git
+    repoURL: https://github.com/astrophileAqsa123/notes-workspace-hub.git
     targetRevision: main
     path: k8s
   destination:
