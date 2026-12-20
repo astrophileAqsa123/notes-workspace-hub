@@ -2,7 +2,7 @@ apiVersion: apps/v1
 kind: Deployment
 metadata: { name: backend, namespace: notes }
 spec:
-  replicas: 2
+  replicas: 1   # socket.io (sticky wall) needs sticky sessions before >1 replica is safe
   selector: { matchLabels: { app: backend } }
   template:
     metadata:
@@ -14,7 +14,7 @@ spec:
     spec:
       containers:
         - name: backend
-          image: YOURDOCKERHUB/notes-backend:latest
+          image: aqsa5678/notes-backend:latest
           ports: [{ containerPort: 5000 }]
           envFrom: [{ secretRef: { name: notes-secrets } }]
           env:
