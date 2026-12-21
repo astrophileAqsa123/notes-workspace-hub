@@ -38,7 +38,7 @@ export default function HomePage() {
       <section className="relative pt-16 pb-20 lg:pt-24 lg:pb-28 overflow-hidden">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 text-center">
           <h1 className="text-5xl md:text-6xl lg:text-7xl font-bold tracking-tight mb-6 max-w-4xl mx-auto leading-[1.1]">
-            A workspace that writes thoughts{" "}
+            A Note taking workspace that writes thoughts{" "}
             <span className="text-[#0040df]">like you do.</span>
           </h1>
 
