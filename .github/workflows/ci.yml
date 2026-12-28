@@ -109,7 +109,7 @@ jobs:
           scan-type: fs
           scanners: vuln,secret
           severity: CRITICAL,HIGH
-          exit-code: "0"   # set to "1" to fail the build on findings
+          exit-code: "1"   # set to "1" to fail the build on findings
 
   docker:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'   # only main is deployed
@@ -131,7 +131,7 @@ jobs:
       - name: Trivy image scan (backend)
         run: |
           docker run --rm -v /var/run/docker.sock:/var/run/docker.sock aquasec/trivy:latest image \
-            --severity CRITICAL --exit-code 0 ${{ env.IMAGE_BACKEND }}:scan
+            --severity CRITICAL --exit-code 1 ${{ env.IMAGE_BACKEND }}:scan
       - name: Build frontend (load for scan)
         uses: docker/build-push-action@v6
         with:
@@ -141,7 +141,7 @@ jobs:
       - name: Trivy image scan (frontend)
         run: |
           docker run --rm -v /var/run/docker.sock:/var/run/docker.sock aquasec/trivy:latest image \
-            --severity CRITICAL --exit-code 0 ${{ env.IMAGE_FRONTEND }}:scan
+            --severity CRITICAL --exit-code 1 ${{ env.IMAGE_FRONTEND }}:scan
       - name: Push backend
         uses: docker/build-push-action@v6
         with:
