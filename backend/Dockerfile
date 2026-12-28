@@ -8,9 +8,7 @@ ENV NODE_ENV=production
 WORKDIR /app
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
-RUN rm -rf /usr/local/lib/node_modules/npm /usr/local/bin/npm /usr/local/bin/npx \
-  && mkdir -p uploads \
-  && chown -R node:node /app
+RUN mkdir -p uploads && chown -R node:node /app
 USER node
 EXPOSE 5000
 HEALTHCHECK --interval=30s --timeout=5s --retries=3 \

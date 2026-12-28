@@ -14,7 +14,7 @@ spec:
     spec:
       containers:
         - name: backend
-          image: aqsa5678/notes-backend:5cf4799333bc5ec5aae2540164db8792f734dc0b
+          image: aqsa5678/notes-backend:b92abdc05af2b5a71dd6ae9d3d40632a44f6aa28
           ports: [{ containerPort: 5000 }]
           envFrom: [{ secretRef: { name: notes-secrets } }]
           env:
