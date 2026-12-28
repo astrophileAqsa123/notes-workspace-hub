@@ -128,10 +128,20 @@ jobs:
           context: backend
           load: true
           tags: ${{ env.IMAGE_BACKEND }}:scan
-      - name: Trivy image scan
+      - name: Trivy image scan (backend)
         run: |
           docker run --rm -v /var/run/docker.sock:/var/run/docker.sock aquasec/trivy:latest image \
             --severity CRITICAL --exit-code 0 ${{ env.IMAGE_BACKEND }}:scan
+      - name: Build frontend (load for scan)
+        uses: docker/build-push-action@v6
+        with:
+          context: frontend
+          load: true
+          tags: ${{ env.IMAGE_FRONTEND }}:scan
+      - name: Trivy image scan (frontend)
+        run: |
+          docker run --rm -v /var/run/docker.sock:/var/run/docker.sock aquasec/trivy:latest image \
+            --severity CRITICAL --exit-code 0 ${{ env.IMAGE_FRONTEND }}:scan
       - name: Push backend
         uses: docker/build-push-action@v6
         with:
